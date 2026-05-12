@@ -95,7 +95,7 @@ impl Card {
             _ => None,
         }
     }
-    pub fn create_shuffled_deck() -> Vec<Self> {
+    pub fn create_short_shuffled_deck() -> Vec<Self> {
         let mut deck = Vec::new();
         let colors = [Color::Red, Color::Blue, Color::Green, Color::Yello];
 
@@ -129,14 +129,14 @@ mod tests {
 
     #[test]
     fn test_deck_size() {
-        let deck = Card::create_shuffled_deck();
+        let deck = Card::create_short_shuffled_deck();
         assert_eq!(deck.len(), 56);
     }
 
     #[test]
     fn test_display_game_state() {
         let mut game = GameState::new(3);
-        game.start_game(Card::create_shuffled_deck());
+        game.start_game(Card::create_short_shuffled_deck());
         println!("Center Row: {:?}", game.center_row);
         for player in game.players.iter() {
             println!("players hand: {:?}", player.cards);
