@@ -1,0 +1,147 @@
+use rand::seq::SliceRandom;
+
+#[derive(Debug, Clone, PartialEq)]
+enum Card {
+    Number(Color, u8),
+    Action(Color, ActionType),
+    WildDos,
+    WildPlayTwo,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum Color {
+    Red,
+    Blue,
+    Green,
+    Yello,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum ActionType {
+    Skip,
+    Reverse,
+    DrawTwo,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct Player {
+    pub cards: Vec<Card>,
+}
+
+#[derive(Debug)]
+struct GameState {
+    pub players: Vec<Player>,
+    pub scores: Vec<u8>,
+    pub deck: Vec<Card>,
+    pub center_row: Vec<Card>,
+    pub discard_pile: Vec<Card>,
+    pub current_turn: usize,
+    pub direction: PlayerDirection,
+    pub round: u8,
+}
+
+#[derive(Debug)]
+pub enum PlayerDirection {
+    Clockwise,
+    CounterClockwise,
+}
+
+impl GameState {
+    pub fn new(player_count: usize) -> Self {
+        let mut players = Vec::new();
+        for _ in 0..player_count {
+            players.push(Player { cards: Vec::new() });
+        }
+
+        Self {
+            players,
+            scores: vec![0; player_count],
+            deck: Vec::new(),
+            center_row: Vec::new(),
+            discard_pile: Vec::new(),
+            current_turn: 0,
+            direction: PlayerDirection::Clockwise,
+            round: 0,
+        }
+    }
+    pub fn start_game(&mut self, deck: Vec<Card>) {
+        self.deck = deck;
+        for player in self.players.iter_mut() {
+            for _ in 0..7 {
+                if let Some(card) = self.deck.pop() {
+                    player.cards.push(card);
+                }
+            }
+        }
+        // set tow card center
+        while self.center_row.len() < 3 {
+            if let Some(card) = self.deck.pop() {
+                match card.get_number() {
+                    Some(_number) => self.center_row.push(card),
+                    None => self.discard_pile.push(card),
+                }
+            } else {
+                break;
+            }
+        }
+    }
+}
+
+impl Card {
+    pub fn get_number(&self) -> Option<u8> {
+        match self {
+            Card::Number(_, n) => Some(*n),
+            Card::WildDos => Some(2),
+            _ => None,
+        }
+    }
+    pub fn create_shuffled_deck() -> Vec<Self> {
+        let mut deck = Vec::new();
+        let colors = [Color::Red, Color::Blue, Color::Green, Color::Yello];
+
+        for color in &colors {
+            for i in (1..=10).filter(|&i| i != 2) {
+                deck.push(Card::Number(color.clone(), i));
+                // deck.push(Card::Number(color.clone(), i));
+            }
+            deck.push(Card::Action(color.clone(), ActionType::Skip));
+            deck.push(Card::Action(color.clone(), ActionType::Reverse));
+            deck.push(Card::Action(color.clone(), ActionType::DrawTwo));
+        }
+
+        for _ in 0..4 {
+            deck.push(Card::WildDos);
+        }
+        for _ in 0..4 {
+            deck.push(Card::WildPlayTwo);
+        }
+
+        let mut rng = rand::rng();
+
+        deck.shuffle(&mut rng);
+        deck
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_deck_size() {
+        let deck = Card::create_shuffled_deck();
+        assert_eq!(deck.len(), 56);
+    }
+
+    #[test]
+    fn test_display_game_state() {
+        let mut game = GameState::new(3);
+        game.start_game(Card::create_shuffled_deck());
+        println!("Center Row: {:?}", game.center_row);
+        for player in game.players.iter() {
+            println!("players hand: {:?}", player.cards);
+        }
+        println!("Remaining Deck: {} cards", game.deck.len());
+        println!("discarded: {} cards", game.discard_pile.len());
+    }
+}

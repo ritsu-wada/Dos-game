@@ -1,0 +1,5 @@
+[workspace]
+members = [
+  "dos-core",
+]
+resolver = "2"
