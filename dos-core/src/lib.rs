@@ -46,6 +46,12 @@ pub enum PlayerDirection {
     CounterClockwise,
 }
 
+#[derive(Debug)]
+pub struct ValidCard {
+    pub hand_indices: Vec<usize>,
+    pub center_index: usize,
+}
+
 impl GameState {
     pub fn new(player_count: usize) -> Self {
         let mut players = Vec::new();
@@ -85,6 +91,34 @@ impl GameState {
             }
         }
     }
+    pub fn calc_valid_card(&mut self) {
+        let player = &self.players[self.current_turn];
+        let mut moves = Vec::new();
+        // center card
+        for (center_idx, center_card) in self.center_row.iter().enumerate() {
+            if let Some(target) = center_card.get_number() {
+                // hand card roop
+                for (h_idx, card) in player.cards.iter().enumerate() {
+                    // is card has number
+                    if let Some(target) = card.get_number() {
+                        // is card number match centercard
+                        if Some(target) == card.get_number() {
+                            moves.push(ValidCard {
+                                hand_indices: vec![h_idx],
+                                center_index: center_idx,
+                            });
+                        } else {
+                            //check other match
+                        }
+                    } else {
+                        // function card
+                    }
+                }
+            } else {
+            }
+        }
+    }
+    // pub fn play_card(&mut self) {}
 }
 
 impl Card {
