@@ -13,7 +13,7 @@ enum Color {
     Red,
     Blue,
     Green,
-    Yello,
+    Yellow,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -91,19 +91,19 @@ impl GameState {
             }
         }
     }
-    pub fn calc_valid_card(&mut self) {
+    pub fn calc_valid_card(&self) -> Vec<ValidCard> {
         let player = &self.players[self.current_turn];
-        let mut moves = Vec::new();
+        let mut valid_cards = Vec::new();
         // center card
         for (center_idx, center_card) in self.center_row.iter().enumerate() {
-            if let Some(target) = center_card.get_number() {
+            if let Some(center_number) = center_card.get_number() {
                 // hand card roop
                 for (h_idx, card) in player.cards.iter().enumerate() {
                     // is card has number
-                    if let Some(target) = card.get_number() {
+                    if let Some(card_number) = card.get_number() {
                         // is card number match centercard
-                        if Some(target) == card.get_number() {
-                            moves.push(ValidCard {
+                        if card_number == center_number {
+                            valid_cards.push(ValidCard {
                                 hand_indices: vec![h_idx],
                                 center_index: center_idx,
                             });
@@ -117,8 +117,10 @@ impl GameState {
             } else {
             }
         }
+        valid_cards
     }
-    // pub fn play_card(&mut self) {}
+    // 受け取ったカードをプレイした結果を計算する
+    pub fn play_card(&mut self, cards: Vec<Card>) {}
 }
 
 impl Card {
@@ -131,7 +133,7 @@ impl Card {
     }
     pub fn create_short_shuffled_deck() -> Vec<Self> {
         let mut deck = Vec::new();
-        let colors = [Color::Red, Color::Blue, Color::Green, Color::Yello];
+        let colors = [Color::Red, Color::Blue, Color::Green, Color::Yellow];
 
         for color in &colors {
             for i in (1..=10).filter(|&i| i != 2) {
