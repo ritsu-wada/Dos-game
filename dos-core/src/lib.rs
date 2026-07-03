@@ -80,7 +80,7 @@ impl GameState {
             }
         }
         // set tow card center
-        while self.center_row.len() < 3 {
+        while self.center_row.len() < 2 {
             if let Some(card) = self.deck.pop() {
                 match card.get_number() {
                     Some(_number) => self.center_row.push(card),
@@ -131,24 +131,26 @@ impl Card {
             _ => None,
         }
     }
-    pub fn create_short_shuffled_deck() -> Vec<Self> {
+    pub fn create_shuffled_deck() -> Vec<Self> {
         let mut deck = Vec::new();
         let colors = [Color::Red, Color::Blue, Color::Green, Color::Yellow];
 
         for color in &colors {
             for i in (1..=10).filter(|&i| i != 2) {
                 deck.push(Card::Number(color.clone(), i));
-                // deck.push(Card::Number(color.clone(), i));
+                deck.push(Card::Number(color.clone(), i));
             }
-            deck.push(Card::Action(color.clone(), ActionType::Skip));
-            deck.push(Card::Action(color.clone(), ActionType::Reverse));
-            deck.push(Card::Action(color.clone(), ActionType::DrawTwo));
+            for _ in 0..2 {
+                deck.push(Card::Action(color.clone(), ActionType::Skip));
+                deck.push(Card::Action(color.clone(), ActionType::Reverse));
+                deck.push(Card::Action(color.clone(), ActionType::DrawTwo));
+            }
         }
 
-        for _ in 0..4 {
+        for _ in 0..8 {
             deck.push(Card::WildDos);
         }
-        for _ in 0..4 {
+        for _ in 0..8 {
             deck.push(Card::WildPlayTwo);
         }
 
@@ -165,14 +167,15 @@ mod tests {
 
     #[test]
     fn test_deck_size() {
-        let deck = Card::create_short_shuffled_deck();
-        assert_eq!(deck.len(), 56);
+        let deck = Card::create_shuffled_deck();
+        println!("length = {}", deck.len());
+        assert_eq!(deck.len(), 112);
     }
 
     #[test]
     fn test_display_game_state() {
         let mut game = GameState::new(3);
-        game.start_game(Card::create_short_shuffled_deck());
+        game.start_game(Card::create_shuffled_deck());
         println!("Center Row: {:?}", game.center_row);
         for player in game.players.iter() {
             println!("players hand: {:?}", player.cards);
