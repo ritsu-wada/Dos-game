@@ -183,4 +183,16 @@ mod tests {
         println!("Remaining Deck: {} cards", game.deck.len());
         println!("discarded: {} cards", game.discard_pile.len());
     }
+
+    #[test]
+    fn test_play_number_card() {
+        // make deck
+        let mut game = GameState::new(2);
+        game.start_game(Card::create_shuffled_deck());
+        // print center card
+        println!("Center Row is:{:?}", game.center_row);
+        // print play card
+
+        // print result
+    }
 }
