@@ -28,6 +28,17 @@ struct Player {
     pub cards: Vec<Card>,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+enum Event {
+    SinglesMatch,
+    DoubleMatch,
+    SingleColorMatch,
+    DoubleColorMatch,
+    Skip,
+    Reverse,
+    DrawTow,
+}
+
 #[derive(Debug)]
 struct GameState {
     pub players: Vec<Player>,
@@ -38,6 +49,7 @@ struct GameState {
     pub current_turn: usize,
     pub direction: PlayerDirection,
     pub round: u8,
+    pub event: Vec<Event>,
 }
 
 #[derive(Debug)]
@@ -68,6 +80,7 @@ impl GameState {
             current_turn: 0,
             direction: PlayerDirection::Clockwise,
             round: 0,
+            event: Vec::new(),
         }
     }
     pub fn start_game(&mut self, deck: Vec<Card>) {
@@ -120,7 +133,27 @@ impl GameState {
         valid_cards
     }
     // 受け取ったカードをプレイした結果を計算する
-    pub fn play_card(&mut self, cards: Vec<Card>) {}
+    pub fn play_card(&mut self, cards_index: Vec<usize>, center_index: usize) {
+        let center_card = &self.center_row[center_index];
+        let mut number = 0;
+        for card_index in cards_index {
+            let card = &self.players[self.current_turn].cards[card_index];
+            match card {
+                Card::WildDos => {
+                    number += 2;
+                }
+                Card::Number(color, card_number) => {
+                    number += card_number;
+                }
+                Card::Action(color, action_type) => match action_type {
+                    ActionType::Skip => {}
+                    ActionType::Reverse => {}
+                    ActionType::DrawTwo => {}
+                },
+                Card::WildPlayTwo => {}
+            }
+        }
+    }
 }
 
 impl Card {
